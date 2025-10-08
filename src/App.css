@@ -1,38 +1,127 @@
-.App {
-  text-align: center;
+.control-buttons {
+  margin-bottom: 20px;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 10px;
+  font-size: 14px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+.btn-danger {
+  background: #dc3545;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.btn-danger:hover {
+  background: #c82333;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #545b62;
+}
+
+.course-input {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid #dee2e6;
+}
+
+.course-input input,
+.course-input select {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.course-input button {
+  background: #007bff;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  width: 100%;
+}
+
+.course-input button:hover {
+  background: #0056b3;
+}
+
+.courses-list {
+  margin-top: 20px;
+}
+
+.course-item {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 15px 0;
+  text-align: left;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.course-item.editing {
+  background: #fff3cd;
+  border-color: #ffeaa7;
+}
+
+.course-item h3 {
+  margin-top: 0;
+  color: #333;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 10px;
+}
+
+.course-item p {
+  margin: 8px 0;
+  color: #555;
+}
+
+.course-item .actions {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+.course-item button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.course-item button:first-child {
+  background: #28a745;
+  color: white;
+}
+
+.course-item button:first-child:hover {
+  background: #218838;
+}
+
+.course-item button:last-child {
+  background: #dc3545;
+  color: white;
+}
+
+.course-item button:last-child:hover {
+  background: #c82333;
 }
