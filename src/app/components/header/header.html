@@ -1,0 +1,15 @@
+<header class="pharmacy-header">
+  <div class="container">
+    <div class="logo">
+      <h1>🩺 Аптека "Здоров'я"</h1>
+    </div>
+    <nav class="navigation">
+      <a routerLink="/" routerLinkActive="active">Головна</a>
+      <a routerLink="/catalog" routerLinkActive="active">Каталог</a>
+      <a routerLink="/cart" routerLinkActive="active">
+        🛒 Кошик 
+        <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,75 @@
+<div class="cart-page">
+  <div class="container">
+    <div class="cart-header">
+      <h1>🛒 Мій кошик бронювань</h1>
+      <p>Тут ви можете переглянути всі ваші активні бронювання</p>
+    </div>
+
+    <div class="cart-content">
+      @if (cartItems.length === 0) {
+        <div class="empty-cart">
+          <div class="empty-icon">🛒</div>
+          <h2>Кошик порожній</h2>
+          <p>Забронюйте товари в аптеці, щоб вони з'явилися тут</p>
+          <button class="btn-primary" routerLink="/">Перейти до товарів</button>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of cartItems; track item.reservation_id) {
+            <div class="cart-item">
+              <div class="item-image">💊</div>
+              
+              <div class="item-info">
+                <h3>{{ item.product_name }}</h3>
+                <div class="item-details">
+                  <p><strong>Аптека:</strong> {{ item.pharmacy_name }}</p>
+                  <p><strong>Адреса:</strong> {{ item.pharmacy_address }}</p>
+                  <p><strong>Код бронювання:</strong> {{ item.reservation_code }}</p>
+                  <p><strong>Ваші дані:</strong> {{ item.user_name }}, {{ item.user_phone }}</p>
+                </div>
+              </div>
+              
+              <div class="item-pricing">
+                <p class="price">{{ item.price }} грн/шт</p>
+                <p class="quantity">{{ item.quantity }} шт</p>
+                <p class="total">{{ item.total_price }} грн</p>
+                <p class="expires">Дійсне до: {{ formatDate(item.reserved_until) }}</p>
+              </div>
+              
+              <button class="remove-btn" (click)="removeItem(item.reservation_id)" title="Видалити">
+                🗑️
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-card">
+            <h3>Підсумок бронювань</h3>
+            <div class="summary-item">
+              <span>Кількість бронювань:</span>
+              <span>{{ cartItems.length }}</span>
+            </div>
+            <div class="summary-item">
+              <span>Загальна кількість товарів:</span>
+              <span>{{ getTotalQuantity() }} шт</span>
+            </div>
+            <div class="summary-item total">
+              <span><strong>Загальна сума:</strong></span>
+              <span><strong>{{ getTotalPrice() }} грн</strong></span>
+            </div>
+          </div>
+
+          <div class="cart-actions">
+            <button class="btn-clear" (click)="clearCart()">
+              Очистити кошик
+            </button>
+            <button class="btn-continue" routerLink="/">
+              Продовжити покупки
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

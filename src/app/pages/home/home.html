@@ -1,0 +1,272 @@
+<div class="home-page">
+  <!-- Герой секція -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Ліки для здоров'я та благополуччя</h1>
+      <p>Широкий вибір лікарських засобів, вітамінів та медичних виробів за доступними цінами</p>
+    </div>
+  </section>
+
+  <!-- Секція популярних товарів -->
+  <section class="featured-products">
+    <div class="container">
+      <h2>Популярні товари</h2>
+      
+      <!-- Повідомлення про помилку -->
+      @if (error) {
+        <div class="error-message">
+          {{ error }}
+          <p>Використовуються тестові дані</p>
+        </div>
+      }
+      
+      <!-- Завантаження -->
+      @if (loading) {
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Завантаження товарів...</p>
+        </div>
+      }
+
+      <!-- Сітка товарів -->
+      <div class="products-grid">
+        @for (product of featuredProducts; track product.id) {
+          <div class="product-card">
+            <div class="product-image">💊</div>
+            <div class="product-content">
+              <h3>{{ product.name }}</h3>
+              <p class="product-description">{{ product.description }}</p>
+              
+              <div class="product-price-section">
+                <p class="product-price">від {{ formatPrice(getMinPrice(product)) }} грн</p>
+                @if (getAvailablePharmaciesCount(product) > 0) {
+                  <p class="available-in">Є в {{ getAvailablePharmaciesCount(product) }} аптеках</p>
+                } @else {
+                  <p class="not-available">Тимчасово відсутній</p>
+                }
+              </div>
+              
+              <button 
+                class="reserve-btn" 
+                (click)="openReservationModal(product)"
+                [disabled]="getAvailablePharmaciesCount(product) === 0">
+                {{ getAvailablePharmaciesCount(product) > 0 ? 'Забронювати в аптеці' : 'Немає в наявності' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Секція нових надходжень -->
+  <section class="new-products">
+    <div class="container">
+      <h2>Нові надходження</h2>
+      
+      <div class="products-grid">
+        @for (product of newProducts; track product.id) {
+          <div class="product-card">
+            <div class="product-image">🩹</div>
+            <div class="product-content">
+              <h3>{{ product.name }}</h3>
+              <p class="product-description">{{ product.description }}</p>
+              
+              <div class="product-price-section">
+                <p class="product-price">від {{ formatPrice(getMinPrice(product)) }} грн</p>
+                @if (getAvailablePharmaciesCount(product) > 0) {
+                  <p class="available-in">Є в {{ getAvailablePharmaciesCount(product) }} аптеках</p>
+                } @else {
+                  <p class="not-available">Тимчасово відсутній</p>
+                }
+              </div>
+              
+              <button 
+                class="reserve-btn" 
+                (click)="openReservationModal(product)"
+                [disabled]="getAvailablePharmaciesCount(product) === 0">
+                {{ getAvailablePharmaciesCount(product) > 0 ? 'Забронювати в аптеці' : 'Немає в наявності' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальне вікно бронювання -->
+  @if (showModal && selectedProduct) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <!-- Заголовок -->
+        <div class="modal-header">
+          <h2>Бронювання {{ selectedProduct.name }}</h2>
+          <button class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Успішне бронювання -->
+          @if (reservationSuccess) {
+            <div class="success-message">
+              <div class="success-icon">✅</div>
+              <h3>Бронювання успішне!</h3>
+              <p>Товар заброньовано для вас на 24 години.</p>
+              <p>Заберіть його в аптеці за адресою:</p>
+              <p><strong>{{ selectedPharmacy?.pharmacy_name }}</strong></p>
+              <p>{{ selectedPharmacy?.pharmacy_address }}</p>
+              <p class="note">Модальне вікно закриється автоматично...</p>
+            </div>
+          }
+
+          <!-- Вибір аптеки -->
+          @else if (!reservationSuccess && selectedProduct.pharmacies && selectedProduct.pharmacies.length > 0) {
+            <div class="pharmacy-selection">
+              <h3>Оберіть аптеку:</h3>
+              <div class="pharmacy-list">
+                @for (pharmacy of selectedProduct.pharmacies; track pharmacy.pharmacy_id) {
+                  <div 
+                    class="pharmacy-item"
+                    [class.selected]="selectedPharmacy?.pharmacy_id === pharmacy.pharmacy_id"
+                    (click)="selectPharmacy(pharmacy)">
+                    <div class="pharmacy-info">
+                      <strong>{{ pharmacy.pharmacy_name }}</strong>
+                      <p class="address">{{ pharmacy.pharmacy_address }}</p>
+                      <p class="phone">📞 {{ pharmacy.pharmacy_phone }}</p>
+                    </div>
+                    <div class="pharmacy-availability">
+                      <p class="quantity">Наявність: {{ pharmacy.quantity }} шт.</p>
+                      <p class="price">{{ formatPrice(pharmacy.price) }} грн</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Форма бронювання -->
+            @if (selectedPharmacy) {
+              <div class="reservation-form">
+                <h3>Ваші дані для бронювання:</h3>
+                
+                <div class="form-group">
+                  <label for="user_name">Ім'я *</label>
+                  <input 
+                    type="text" 
+                    id="user_name"
+                    [(ngModel)]="reservationData.user_name" 
+                    name="user_name" 
+                    placeholder="Введіть ваше ім'я" 
+                    required
+                    [disabled]="reservationSubmitted">
+                </div>
+
+                <div class="form-group">
+                  <label for="user_phone">Номер телефону *</label>
+                  <input 
+                    type="tel" 
+                    id="user_phone"
+                    [(ngModel)]="reservationData.user_phone" 
+                    name="user_phone" 
+                    placeholder="+380 XX XXX XX XX" 
+                    required
+                    [disabled]="reservationSubmitted">
+                </div>
+
+                <div class="form-group">
+                  <label for="user_email">Email (необов'язково)</label>
+                  <input 
+                    type="email" 
+                    id="user_email"
+                    [(ngModel)]="reservationData.user_email" 
+                    name="user_email" 
+                    placeholder="email@example.com"
+                    [disabled]="reservationSubmitted">
+                </div>
+
+                <div class="form-group">
+                  <label for="quantity">Кількість *</label>
+                  <input 
+                    type="number" 
+                    id="quantity"
+                    [(ngModel)]="reservationData.quantity" 
+                    name="quantity" 
+                    [min]="1"
+                    [max]="getMaxQuantity()"
+                    required
+                    [disabled]="reservationSubmitted">
+                  <small>Максимально доступно: {{ getMaxQuantity() }} шт.</small>
+                </div>
+
+                <!-- Підсумок бронювання -->
+                <div class="reservation-summary">
+                  <h4>Підсумок бронювання:</h4>
+                  <div class="summary-item">
+                    <span>Товар:</span>
+                    <span>{{ selectedProduct.name }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span>Аптека:</span>
+                    <span>{{ selectedPharmacy.pharmacy_name }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span>Ціна за одиницю:</span>
+                    <span>{{ formatPrice(selectedPharmacy.price) }} грн</span>
+                  </div>
+                  <div class="summary-item">
+                    <span>Кількість:</span>
+                    <span>{{ reservationData.quantity }} шт.</span>
+                  </div>
+                  <div class="summary-item total">
+                    <span><strong>Загальна сума:</strong></span>
+                    <span><strong>{{ formatPrice(getTotalPrice()) }} грн</strong></span>
+                  </div>
+                  <p class="reservation-note">⏰ Термін бронювання: 24 години</p>
+                </div>
+
+                <!-- Помилка бронювання -->
+                @if (reservationError) {
+                  <div class="error-message">
+                    {{ reservationError }}
+                  </div>
+                }
+
+                <!-- Кнопки дій -->
+                <div class="modal-actions">
+                  <button 
+                    type="button" 
+                    class="btn-cancel" 
+                    (click)="closeModal()"
+                    [disabled]="reservationSubmitted">
+                    Скасувати
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn-confirm"
+                    (click)="submitReservation()"
+                    [disabled]="!isFormValid() || reservationSubmitted">
+                    @if (reservationSubmitted) {
+                      <span class="loading-spinner"></span>
+                      Бронювання...
+                    } @else {
+                      Підтвердити бронювання
+                    }
+                  </button>
+                </div>
+              </div>
+            }
+          }
+
+          <!-- Немає аптек -->
+          @else {
+            <div class="no-pharmacies">
+              <div class="warning-icon">⚠️</div>
+              <h3>Товар тимчасово відсутній</h3>
+              <p>На жаль, цей товар відсутній у всіх аптеках.</p>
+              <p>Спробуйте перевірити наявність пізніше.</p>
+              <button class="btn-cancel" (click)="closeModal()">Закрити</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

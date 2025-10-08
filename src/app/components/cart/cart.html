@@ -1,0 +1,60 @@
+<div class="cart-overlay" (click)="closeCart()">
+  <div class="cart-content" (click)="$event.stopPropagation()">
+    <div class="cart-header">
+      <h2>🛒 Мій кошик бронювань</h2>
+      <button class="close-btn" (click)="closeCart()">×</button>
+    </div>
+
+    <div class="cart-body">
+      @if (cartItems.length === 0) {
+        <div class="empty-cart">
+          <p>Ваш кошик порожній</p>
+          <p>Забронюйте товари в аптеці, щоб вони з'явилися тут</p>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of cartItems; track item.reservation_id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <h4>{{ item.product_name }}</h4>
+                <p class="pharmacy">{{ item.pharmacy_name }}</p>
+                <p class="address">{{ item.pharmacy_address }}</p>
+                <p class="reservation-code">Код: {{ item.reservation_code }}</p>
+              </div>
+              
+              <div class="item-details">
+                <p class="quantity">{{ item.quantity }} шт. × {{ item.price }} грн</p>
+                <p class="total">{{ item.total_price }} грн</p>
+                <p class="expires">Дійсне до: {{ formatDate(item.reserved_until) }}</p>
+              </div>
+              
+              <button class="remove-btn" (click)="removeItem(item.reservation_id)">
+                🗑️
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-item">
+            <span>Всього бронювань:</span>
+            <span>{{ cartItems.length }}</span>
+          </div>
+          <div class="summary-item total">
+            <span><strong>Загальна сума:</strong></span>
+            <span><strong>{{ getTotalPrice() }} грн</strong></span>
+          </div>
+        </div>
+
+        <div class="cart-actions">
+          <button class="btn-clear" (click)="clearCart()">
+            Очистити кошик
+          </button>
+          <button class="btn-continue" (click)="closeCart()">
+            Продовжити покупки
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
