@@ -51,193 +51,38 @@ export class HomeComponent implements OnInit {
     // Підписка на зміни в кошику
     this.cartService.cart$.subscribe(items => {
       this.cartCount = items.length;
-      console.log('🔄 Оновлення лічильника кошика:', this.cartCount);
     });
-
-    // Перевірка початкового стану кошика
-    console.log('🏁 Початковий стан кошика:', this.cartService.getCartItems());
   }
 
   loadProducts() {
-    console.log('🔄 Завантаження товарів...');
+    console.log('🔄 Завантаження товарів з бази даних...');
+    
     this.apiService.getProducts().subscribe({
       next: (products) => {
-        console.log('✅ Товари завантажені:', products.length);
+        console.log('✅ Товари завантажені з бази:', products.length);
+        
+        if (products.length === 0) {
+          this.error = 'В базі даних немає товарів. Додайте товари до бази даних.';
+          this.loading = false;
+          return;
+        }
+
+        // Розділяємо товари на популярні та нові
         this.featuredProducts = products.slice(0, 4);
         this.newProducts = products.slice(4);
         this.loading = false;
+        this.error = '';
       },
       error: (error) => {
         console.error('❌ Помилка завантаження товарів:', error);
-        this.error = 'Не вдалося завантажити товари з сервера';
-        this.loadTestData();
+        this.error = 'Не вдалося завантажити товари з бази даних. Перевірте підключення до сервера.';
+        this.loading = false;
+        
+        // НЕ використовуємо тестові дані - показуємо помилку
+        this.featuredProducts = [];
+        this.newProducts = [];
       }
     });
-  }
-
-  loadTestData() {
-    console.log('📦 Завантаження тестових даних...');
-    const testProducts: Product[] = [
-      {
-        id: 1,
-        name: "Нурофен",
-        description: "Знеболюючий та протизапальний засіб",
-        price: 85.50,
-        category: "Знеболюючі",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 15,
-            price: 85.50
-          },
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 8,
-            price: 87.00
-          }
-        ]
-      },
-      {
-        id: 2,
-        name: "Аспірин",
-        description: "Жарознижувальний препарат",
-        price: 45.00,
-        category: "Жарознижувальні",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 20,
-            price: 45.00
-          },
-          {
-            pharmacy_id: 3,
-            pharmacy_name: "Аптека №3 - Оболонь",
-            pharmacy_address: "м. Київ, пр. Перемоги, 45",
-            pharmacy_phone: "+380 (44) 123-45-69",
-            quantity: 12,
-            price: 44.50
-          }
-        ]
-      },
-      {
-        id: 3,
-        name: "Вітамін C",
-        description: "Вітамінний комплекс для імунітету",
-        price: 120.00,
-        category: "Вітаміни",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 25,
-            price: 120.00
-          },
-          {
-            pharmacy_id: 3,
-            pharmacy_name: "Аптека №3 - Оболонь",
-            pharmacy_address: "м. Київ, пр. Перемоги, 45",
-            pharmacy_phone: "+380 (44) 123-45-69",
-            quantity: 18,
-            price: 119.00
-          }
-        ]
-      },
-      {
-        id: 4,
-        name: "Парацетамол",
-        description: "Знеболюючий засіб",
-        price: 35.00,
-        category: "Знеболюючі",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 30,
-            price: 35.00
-          }
-        ]
-      },
-      {
-        id: 5,
-        name: "Називін",
-        description: "Засіб від закладеного носа",
-        price: 65.00,
-        category: "Протизастудні",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 10,
-            price: 65.00
-          },
-          {
-            pharmacy_id: 3,
-            pharmacy_name: "Аптека №3 - Оболонь",
-            pharmacy_address: "м. Київ, пр. Перемоги, 45",
-            pharmacy_phone: "+380 (44) 123-45-69",
-            quantity: 7,
-            price: 66.00
-          }
-        ]
-      },
-      {
-        id: 6,
-        name: "Ентеросгель",
-        description: "Для лікування отруєнь",
-        price: 89.00,
-        category: "Сорбенти",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 15,
-            price: 89.00
-          },
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 8,
-            price: 90.00
-          }
-        ]
-      }
-    ];
-
-    this.featuredProducts = testProducts.slice(0, 4);
-    this.newProducts = testProducts.slice(4);
-    this.loading = false;
-    console.log('✅ Тестові дані завантажено');
   }
 
   // Відкриття модального вікна
@@ -303,7 +148,6 @@ export class HomeComponent implements OnInit {
       this.reservationData.quantity > 0 &&
       this.reservationData.quantity <= (this.selectedPharmacy?.quantity || 0)
     );
-    console.log('✓ Перевірка форми:', isValid);
     return isValid;
   }
 
@@ -335,13 +179,7 @@ export class HomeComponent implements OnInit {
         console.log('✅ Відповідь від сервера:', response);
         this.reservationSuccess = true;
 
-        // ДОДАЄМО ДО КОШИКА
-        console.log('🛒 Додаємо до кошика...');
-        console.log('- Відповідь сервера:', response);
-        console.log('- Товар:', this.selectedProduct);
-        console.log('- Аптека:', this.selectedPharmacy);
-        console.log('- Дані користувача:', this.reservationData);
-
+        // Додаємо до кошика
         if (this.selectedProduct && this.selectedPharmacy) {
           this.cartService.addToCart(
             response.reservation,
@@ -349,11 +187,6 @@ export class HomeComponent implements OnInit {
             this.selectedPharmacy,
             this.reservationData
           );
-          
-          // Перевірка кошика після додавання
-          const cartItems = this.cartService.getCartItems();
-          console.log('📋 Вміст кошика після додавання:', cartItems);
-          console.log('🔢 Кількість в кошику:', cartItems.length);
         }
 
         // Автоматично закриваємо модалку через 3 секунди
@@ -378,5 +211,12 @@ export class HomeComponent implements OnInit {
   // Форматування ціни
   formatPrice(price: number): string {
     return price.toFixed(2);
+  }
+
+  // Перезавантажити дані
+  reloadData() {
+    this.loading = true;
+    this.error = '';
+    this.loadProducts();
   }
 }

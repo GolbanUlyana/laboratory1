@@ -14,10 +14,15 @@
           class="search-input">
       </div>
 
-      <!-- Кнопка скидання фільтрів -->
-      <button class="reset-filters" (click)="resetFilters()">
-        🗑️ Скинути фільтри
-      </button>
+      <!-- Кнопки управління -->
+      <div class="control-buttons">
+        <button class="reload-btn" (click)="reloadData()" title="Оновити дані">
+          🔄
+        </button>
+        <button class="reset-filters" (click)="resetFilters()">
+          🗑️ Скинути фільтри
+        </button>
+      </div>
     </div>
     
     <div class="catalog-content">
@@ -29,6 +34,9 @@
         <div class="filter-group">
           <h4>Категорії</h4>
           <div class="filter-options">
+            @if (categories.length === 0 && !loading) {
+              <p class="no-categories">Категорії не знайдено</p>
+            }
             @for (category of categories; track category) {
               <label class="filter-option">
                 <input 
@@ -45,8 +53,12 @@
         <!-- Статистика фільтрів -->
         <div class="filter-stats">
           <p><strong>Знайдено товарів:</strong> {{ filteredProducts.length }}</p>
+          <p><strong>Всього товарів:</strong> {{ allProducts.length }}</p>
           @if (selectedCategories.length > 0) {
             <p><strong>Обрані категорії:</strong> {{ selectedCategories.join(', ') }}</p>
+          }
+          @if (searchTerm) {
+            <p><strong>Пошук:</strong> "{{ searchTerm }}"</p>
           }
         </div>
       </aside>
@@ -57,14 +69,18 @@
         @if (loading) {
           <div class="loading">
             <div class="spinner"></div>
-            <p>Завантаження товарів...</p>
+            <p>Завантаження товарів з бази даних...</p>
           </div>
         }
 
         <!-- Помилка -->
         @if (error && !loading) {
           <div class="error-message">
-            {{ error }}
+            <h3>Помилка завантаження</h3>
+            <p>{{ error }}</p>
+            <button class="btn-primary" (click)="reloadData()">
+              Спробувати знову
+            </button>
           </div>
         }
 
@@ -85,7 +101,12 @@
           <div class="products-grid">
             @for (product of filteredProducts; track product.id) {
               <div class="product-card">
-                <div class="product-image">💊</div>
+                <div class="product-image">
+                  @if (product.requires_prescription) {
+                    <span class="prescription-badge">📋 Рецепт</span>
+                  }
+                  💊
+                </div>
                 <div class="product-content">
                   <div class="product-category">{{ product.category }}</div>
                   <h3>{{ product.name }}</h3>
@@ -115,7 +136,7 @@
     </div>
   </div>
 
-  <!-- Модальне вікно бронювання (таке саме як в home) -->
+  <!-- Модальне вікно бронювання -->
   @if (showModal && selectedProduct) {
     <div class="modal-overlay" (click)="closeModal()">
       <div class="modal-content" (click)="$event.stopPropagation()">

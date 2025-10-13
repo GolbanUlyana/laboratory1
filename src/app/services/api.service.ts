@@ -45,15 +45,28 @@ export class ApiService {
 
   constructor(private http: HttpClient) { }
 
+  // Отримати всі товари
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(`${this.apiUrl}/products`);
   }
 
+  // Отримати всі категорії
+  getCategories(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/categories`);
+  }
+
+  // Отримати товари по категорії
+  getProductsByCategory(category: string): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/products/category/${category}`);
+  }
+
+  // Створити бронювання
   createReservation(reservation: Reservation): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(`${this.apiUrl}/reservations`, reservation);
   }
 
+  // Перевірити підключення до БД
   testConnection(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/test`);
+    return this.http.get(`${this.apiUrl}/test-db`);
   }
 }

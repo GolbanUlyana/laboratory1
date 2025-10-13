@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { ApiService, Product } from '../../services/api.service';
+import { ApiService, Product, PharmacyAvailability, Reservation } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
 
 @Component({
@@ -13,27 +13,27 @@ import { CartService } from '../../services/cart.service';
   imports: [CommonModule, FormsModule, RouterModule]
 })
 export class CatalogComponent implements OnInit {
-  // Всі товари
+  // Всі товари з бази даних
   allProducts: Product[] = [];
   
   // Відфільтровані товари
   filteredProducts: Product[] = [];
+  
+  // Категорії з бази даних
+  categories: string[] = [];
   
   // Стан завантаження
   loading = true;
   error = '';
   
   // Фільтри
-  categories = ['Знеболюючі', 'Вітаміни', 'Жарознижувальні', 'Протизастудні', 'Сорбенти'];
   selectedCategories: string[] = [];
-  
-  // Пошук
   searchTerm: string = '';
   
   // Модальне вікно
   showModal = false;
   selectedProduct: Product | null = null;
-  selectedPharmacy: any = null;
+  selectedPharmacy: PharmacyAvailability | null = null;
   
   // Дані для бронювання
   reservationData = {
@@ -54,186 +54,43 @@ export class CatalogComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadProducts();
+    this.loadData();
   }
 
-  loadProducts() {
+  // Завантаження даних з бази
+  loadData() {
+    this.loading = true;
+    this.error = '';
+    
+    console.log('🔄 Завантаження даних з бази...');
+
+    // Завантажуємо товари
     this.apiService.getProducts().subscribe({
       next: (products) => {
-        console.log('✅ Товари завантажені:', products);
+        console.log('✅ Товари завантажені з бази:', products.length);
         this.allProducts = products;
         this.filteredProducts = products;
         this.loading = false;
-        this.applyFilters(); // Застосовуємо фільтри після завантаження
+        this.applyFilters();
       },
       error: (error) => {
         console.error('❌ Помилка завантаження товарів:', error);
-        this.error = 'Не вдалося завантажити товари';
-        this.loadTestData();
+        this.error = 'Не вдалося завантажити товари з бази даних';
+        this.loading = false;
       }
     });
-  }
 
-  loadTestData() {
-    const testProducts: Product[] = [
-      {
-        id: 1,
-        name: "Нурофен",
-        description: "Знеболюючий та протизапальний засіб",
-        price: 85.50,
-        category: "Знеболюючі",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 15,
-            price: 85.50
-          }
-        ]
+    // Завантажуємо категорії
+    this.apiService.getCategories().subscribe({
+      next: (categories) => {
+        console.log('✅ Категорії завантажені:', categories);
+        this.categories = categories;
       },
-      {
-        id: 2,
-        name: "Аспірин",
-        description: "Жарознижувальний препарат",
-        price: 45.00,
-        category: "Жарознижувальні",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 20,
-            price: 45.00
-          }
-        ]
-      },
-      {
-        id: 3,
-        name: "Вітамін C",
-        description: "Вітамінний комплекс для імунітету",
-        price: 120.00,
-        category: "Вітаміни",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 25,
-            price: 120.00
-          }
-        ]
-      },
-      {
-        id: 4,
-        name: "Парацетамол",
-        description: "Знеболюючий засіб",
-        price: 35.00,
-        category: "Знеболюючі",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 30,
-            price: 35.00
-          }
-        ]
-      },
-      {
-        id: 5,
-        name: "Називін",
-        description: "Засіб від закладеного носа",
-        price: 65.00,
-        category: "Протизастудні",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 10,
-            price: 65.00
-          }
-        ]
-      },
-      {
-        id: 6,
-        name: "Ентеросгель",
-        description: "Для лікування отруєнь",
-        price: 89.00,
-        category: "Сорбенти",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 1,
-            pharmacy_name: "Аптека №1 - Центр",
-            pharmacy_address: "м. Київ, вул. Хрещатик, 1",
-            pharmacy_phone: "+380 (44) 123-45-67",
-            quantity: 15,
-            price: 89.00
-          }
-        ]
-      },
-      {
-        id: 7,
-        name: "Ібупрофен",
-        description: "Протизапальний засіб",
-        price: 55.00,
-        category: "Знеболюючі",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 3,
-            pharmacy_name: "Аптека №3 - Оболонь",
-            pharmacy_address: "м. Київ, пр. Перемоги, 45",
-            pharmacy_phone: "+380 (44) 123-45-69",
-            quantity: 18,
-            price: 55.00
-          }
-        ]
-      },
-      {
-        id: 8,
-        name: "Мультивітаміни",
-        description: "Комплекс вітамінів та мінералів",
-        price: 150.00,
-        category: "Вітаміни",
-        image_url: "",
-        requires_prescription: false,
-        pharmacies: [
-          {
-            pharmacy_id: 2,
-            pharmacy_name: "Аптека №2 - Поділ",
-            pharmacy_address: "м. Київ, вул. Льва Толстого, 25",
-            pharmacy_phone: "+380 (44) 123-45-68",
-            quantity: 12,
-            price: 150.00
-          }
-        ]
+      error: (error) => {
+        console.error('❌ Помилка завантаження категорій:', error);
+        this.error += ' Не вдалося завантажити категорії';
       }
-    ];
-
-    this.allProducts = testProducts;
-    this.filteredProducts = testProducts;
-    this.loading = false;
-    this.applyFilters();
+    });
   }
 
   // Фільтрація товарів
@@ -257,7 +114,7 @@ export class CatalogComponent implements OnInit {
       const searchLower = this.searchTerm.toLowerCase().trim();
       filtered = filtered.filter(product =>
         product.name.toLowerCase().includes(searchLower) ||
-        product.description.toLowerCase().includes(searchLower) ||
+        (product.description && product.description.toLowerCase().includes(searchLower)) ||
         product.category.toLowerCase().includes(searchLower)
       );
     }
@@ -268,6 +125,8 @@ export class CatalogComponent implements OnInit {
 
   // Обробник зміни категорії
   onCategoryChange(category: string, event: any) {
+    console.log('📝 Зміна категорії:', category, event.target.checked);
+    
     if (event.target.checked) {
       this.selectedCategories.push(category);
     } else {
@@ -278,11 +137,13 @@ export class CatalogComponent implements OnInit {
 
   // Обробник пошуку
   onSearchChange() {
+    console.log('🔎 Зміна пошуку:', this.searchTerm);
     this.applyFilters();
   }
 
   // Скинути всі фільтри
   resetFilters() {
+    console.log('🗑️ Скидання фільтрів');
     this.selectedCategories = [];
     this.searchTerm = '';
     this.applyFilters();
@@ -296,6 +157,7 @@ export class CatalogComponent implements OnInit {
 
   // Відкриття модального вікна
   openReservationModal(product: Product) {
+    console.log('📱 Відкриття модалки для:', product.name);
     this.selectedProduct = product;
     this.selectedPharmacy = null;
     this.reservationData = {
@@ -312,6 +174,7 @@ export class CatalogComponent implements OnInit {
 
   // Закриття модального вікна
   closeModal() {
+    console.log('❌ Закриття модалки');
     this.showModal = false;
     this.selectedProduct = null;
     this.selectedPharmacy = null;
@@ -321,7 +184,8 @@ export class CatalogComponent implements OnInit {
   }
 
   // Вибір аптеки
-  selectPharmacy(pharmacy: any) {
+  selectPharmacy(pharmacy: PharmacyAvailability) {
+    console.log('🏪 Вибрана аптека:', pharmacy.pharmacy_name);
     this.selectedPharmacy = pharmacy;
     this.reservationData.quantity = 1;
   }
@@ -347,23 +211,30 @@ export class CatalogComponent implements OnInit {
 
   // Перевірка чи форма валідна
   isFormValid(): boolean {
-    return !!(
+    const isValid = !!(
       this.selectedPharmacy &&
       this.reservationData.user_name &&
       this.reservationData.user_phone &&
       this.reservationData.quantity > 0 &&
       this.reservationData.quantity <= (this.selectedPharmacy?.quantity || 0)
     );
+    console.log('✓ Перевірка форми:', isValid);
+    return isValid;
   }
 
   // Відправка бронювання
   submitReservation() {
-    if (!this.selectedProduct || !this.selectedPharmacy) return;
+    console.log('🚀 Початок бронювання...');
+    
+    if (!this.selectedProduct || !this.selectedPharmacy) {
+      console.error('❌ Немає вибраного товару або аптеки');
+      return;
+    }
 
     this.reservationSubmitted = true;
     this.reservationError = '';
 
-    const reservation = {
+    const reservation: Reservation = {
       product_id: this.selectedProduct.id,
       pharmacy_id: this.selectedPharmacy.pharmacy_id,
       user_name: this.reservationData.user_name,
@@ -372,11 +243,15 @@ export class CatalogComponent implements OnInit {
       quantity: this.reservationData.quantity
     };
 
+    console.log('📤 Відправка бронювання на сервер:', reservation);
+
     this.apiService.createReservation(reservation).subscribe({
       next: (response) => {
+        console.log('✅ Відповідь від сервера:', response);
         this.reservationSuccess = true;
 
         // Додаємо до кошика
+        console.log('🛒 Додаємо до кошика...');
         if (this.selectedProduct && this.selectedPharmacy) {
           this.cartService.addToCart(
             response.reservation,
@@ -384,6 +259,10 @@ export class CatalogComponent implements OnInit {
             this.selectedPharmacy,
             this.reservationData
           );
+          
+          // Перевірка кошика після додавання
+          const cartItems = this.cartService.getCartItems();
+          console.log('📋 Вміст кошика після додавання:', cartItems);
         }
 
         // Автоматично закриваємо модалку через 3 секунди
@@ -392,6 +271,7 @@ export class CatalogComponent implements OnInit {
         }, 3000);
       },
       error: (error) => {
+        console.error('❌ Помилка бронювання:', error);
         this.reservationError = error.error?.error || 'Сталася помилка при бронюванні. Спробуйте ще раз.';
         this.reservationSuccess = false;
         this.reservationSubmitted = false;
@@ -407,5 +287,10 @@ export class CatalogComponent implements OnInit {
   // Форматування ціни
   formatPrice(price: number): string {
     return price.toFixed(2);
+  }
+
+  // Перезавантажити дані
+  reloadData() {
+    this.loadData();
   }
 }
